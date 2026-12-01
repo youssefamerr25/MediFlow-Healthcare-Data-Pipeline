@@ -1,0 +1,19 @@
+-- Indexes on foreign keys / join columns of the facts (PostgreSQL does not create them automatically).
+CREATE INDEX IF NOT EXISTS ix_fenc_patient   ON dwh.fact_encounter (patient_key);
+CREATE INDEX IF NOT EXISTS ix_fenc_org       ON dwh.fact_encounter (organization_key);
+CREATE INDEX IF NOT EXISTS ix_fenc_provider  ON dwh.fact_encounter (provider_key);
+CREATE INDEX IF NOT EXISTS ix_fenc_payer     ON dwh.fact_encounter (payer_key);
+CREATE INDEX IF NOT EXISTS ix_fenc_class     ON dwh.fact_encounter (encounter_class_key);
+CREATE INDEX IF NOT EXISTS ix_fenc_startdate ON dwh.fact_encounter (start_date_key);
+CREATE INDEX IF NOT EXISTS ix_fenc_batch     ON dwh.fact_encounter (batch_id);
+CREATE INDEX IF NOT EXISTS ix_fcond_patient  ON dwh.fact_condition (patient_key);
+CREATE INDEX IF NOT EXISTS ix_fcond_enc      ON dwh.fact_condition (encounter_key);
+CREATE INDEX IF NOT EXISTS ix_fcond_cond     ON dwh.fact_condition (condition_key);
+CREATE INDEX IF NOT EXISTS ix_fcond_start    ON dwh.fact_condition (start_date_key);
+CREATE INDEX IF NOT EXISTS ix_fcond_batch    ON dwh.fact_condition (batch_id);
+CREATE INDEX IF NOT EXISTS ix_fmed_patient   ON dwh.fact_medication (patient_key);
+CREATE INDEX IF NOT EXISTS ix_fmed_enc       ON dwh.fact_medication (encounter_key);
+CREATE INDEX IF NOT EXISTS ix_fmed_med       ON dwh.fact_medication (medication_key);
+CREATE INDEX IF NOT EXISTS ix_fmed_payer     ON dwh.fact_medication (payer_key);
+CREATE INDEX IF NOT EXISTS ix_fmed_batch     ON dwh.fact_medication (batch_id);
+CREATE INDEX IF NOT EXISTS ix_dimprov_org    ON dwh.dim_provider (organization_key);

@@ -1,0 +1,4 @@
+# Only used by CI / local DAG tests. Install WITH the official constraints file:
+#   pip install -r requirements/airflow-ci.txt --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt
+-r dev.txt
+apache-airflow==2.10.5

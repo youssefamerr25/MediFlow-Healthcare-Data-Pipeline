@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-matrix:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: python -m pip install -r requirements/dev.txt
+      - name: Lint (ruff)
+        run: python -m ruff check .
+      - name: Unit tests
+        run: python -m pytest tests/unit -q
+      - name: tasks.py smoke test (no Docker needed)
+        run: |
+          python tasks.py --help
+          python tasks.py prepare-batches --days 5 --out ci-batches
+          python tasks.py clean
+
+  integration:
+    name: Integration tests + DagBag (PostgreSQL service)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install dependencies (Airflow with its official constraints file)
+        run: |
+          python -m pip install -r requirements/airflow-ci.txt \
+            --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt
+      - name: Integration tests
+        run: python -m pytest tests/integration -q
+      - name: DagBag import test
+        run: python -m pytest tests/dags -q
+
+  docker:
+    name: Build images and validate Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env
+        run: cp .env.example .env
+      - name: Validate docker-compose.yml (all profiles)
+        run: docker compose --profile dashboard --profile lite --profile tools config --quiet
+      - name: Build pipeline image
+        run: docker compose build pipeline
+      - name: Build Airflow image
+        run: docker compose build airflow-init
+      - name: Build Synthea image
+        run: docker compose --profile tools build synthea
+
+  repo-hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No tracked file larger than 5 MB (except data/sample)
+        run: |
+          bad=$(git ls-files -z | xargs -0 -I{} sh -c 'case "{}" in data/sample/*) ;; *) [ "$(wc -c < "{}")" -gt 5242880 ] && echo "{}";; esac')
+          if [ -n "$bad" ]; then echo "Files larger than 5 MB:"; echo "$bad"; exit 1; fi
+      - name: No tracked .env file
+        run: |
+          if git ls-files --error-unmatch .env 2>/dev/null; then echo ".env must never be committed"; exit 1; fi
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

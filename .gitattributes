@@ -1,0 +1,13 @@
+# Force LF line endings: scripts that run inside Linux containers break with Windows CRLF.
+* text=auto eol=lf
+*.sh        text eol=lf
+*.sql       text eol=lf
+*.py        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.md        text eol=lf
+*.json      text eol=lf
+*.csv       text eol=lf
+Dockerfile  text eol=lf
+*.zip binary
+*.png binary

@@ -1,0 +1,2 @@
+# Extra packages for the Airflow image (installed with Airflow's constraints file, see docker/airflow/Dockerfile).
+-r base.txt

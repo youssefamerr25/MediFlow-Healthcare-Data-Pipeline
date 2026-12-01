@@ -1,0 +1,20 @@
+# Grafana datasource as code. Connects with the READ-ONLY role grafana_ro (it can only read schema "mart").
+# ${...} values are read from the container environment (see docker-compose.yml / .env).
+apiVersion: 1
+datasources:
+  - name: Hospital Warehouse
+    uid: hospital-wh
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: grafana_ro
+    isDefault: true
+    editable: false
+    jsonData:
+      database: ${WAREHOUSE_DB}
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+      maxOpenConns: 5
+    secureJsonData:
+      password: ${GRAFANA_RO_PASSWORD}

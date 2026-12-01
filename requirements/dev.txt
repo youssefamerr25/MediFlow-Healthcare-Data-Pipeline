@@ -1,0 +1,6 @@
+# DEV mode: unit + integration tests, linting. (No Airflow needed.)
+-r base.txt
+pytest==8.3.4
+pytest-cov==6.0.0
+ruff==0.8.6
+pyyaml==6.0.2

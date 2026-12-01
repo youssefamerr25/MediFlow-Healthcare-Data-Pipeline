@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hospital-dwh"
+version = "1.0.0"
+description = "Batch ETL: Synthea hospital CSV -> PostgreSQL star schema -> marts (Airflow, Docker, Grafana)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pandas==2.1.4",
+    "numpy==1.26.4",
+    "psycopg[binary]==3.2.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+src = ["src", "tests", "scripts", "dags"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S608"]   # asserts are fine in tests; SQL strings are built from constants only
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S603", "S607", "BLE001"]
+"scripts/**" = ["S603", "S607", "S404", "S311"]
+"tasks.py" = ["S603", "S607", "S404"]
+"src/hospital_dwh/utils/alerts.py" = ["S"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = [
+    "integration: needs a running PostgreSQL (see tests/integration/README.md)",
+]
+addopts = "-ra"

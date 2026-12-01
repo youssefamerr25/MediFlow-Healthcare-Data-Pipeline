@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /requirements
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    # Airflow and pandas must stay aligned with Airflow's constraints file: review these PRs carefully.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /docker/airflow
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /docker/pipeline
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /synthea
+    schedule:
+      interval: weekly
