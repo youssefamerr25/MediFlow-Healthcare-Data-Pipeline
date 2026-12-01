@@ -100,6 +100,6 @@ jobs:
         run: |
           if git ls-files --error-unmatch .env 2>/dev/null; then echo ".env must never be committed"; exit 1; fi
       - name: Secret scan (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
