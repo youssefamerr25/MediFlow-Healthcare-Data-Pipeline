@@ -1,5 +1,5 @@
 # LITE mode image: just Python + pipeline dependencies (no Airflow). Multi-arch base image.
-FROM python:3.11-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
