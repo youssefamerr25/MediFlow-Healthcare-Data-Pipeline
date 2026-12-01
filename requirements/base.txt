@@ -1,5 +1,5 @@
 # Runtime dependencies of the pipeline (also installed in the Docker images).
 # Versions match Airflow 2.10.5's official constraints file for Python 3.11/3.12 (pandas, numpy).
-pandas==2.1.4
+pandas==3.1.1
 numpy==1.26.4
 psycopg[binary]==3.2.3
