@@ -1,5 +1,5 @@
 # Airflow 2.10.5 + our Python dependencies. Multi-arch (amd64 / arm64) base image: do NOT force a platform.
-FROM apache/airflow:2.10.5-python3.11
+FROM apache/airflow:3.4.0-python3.11
 
 ARG AIRFLOW_VERSION=2.10.5
 ARG PYTHON_VERSION=3.11
